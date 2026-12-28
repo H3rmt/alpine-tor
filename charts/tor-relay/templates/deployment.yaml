@@ -49,6 +49,10 @@ spec:
               value: {{ .Values.relay.contactInfo | quote }}
             - name: ORPort
               value: {{ .Values.relay.orPort | quote }}
+            {{- if eq $mode "bridge" }}
+            - name: PTPort
+              value: {{ .Values.relay.ptPort | quote }}
+            {{- end }}
             {{- if .Values.metrics.enabled }}
             - name: MetricsPort
               value: {{ .Values.metrics.port | quote }}
@@ -65,6 +69,14 @@ spec:
               {{- if .Values.relay.hostPort }}
               hostPort: {{ .Values.relay.orPort }}
               {{- end }}
+            {{- if eq $mode "bridge" }}
+            - name: ptport
+              containerPort: {{ .Values.relay.ptPort }}
+              protocol: TCP
+              {{- if .Values.relay.hostPort }}
+              hostPort: {{ .Values.relay.ptPort }}
+              {{- end }}
+            {{- end }}
             {{- if .Values.metrics.enabled }}
             - name: metrics
               containerPort: {{ .Values.metrics.port }}

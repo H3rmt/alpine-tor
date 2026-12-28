@@ -17,10 +17,14 @@ spec:
   policyTypes:
     - Ingress
   ingress:
-    # The ORPort is public and must stay reachable from any source.
+    # Relay listener ports are public and must stay reachable from any source.
     - ports:
         - port: {{ .Values.relay.orPort }}
           protocol: TCP
+        {{- if eq .Values.relay.mode "bridge" }}
+        - port: {{ .Values.relay.ptPort }}
+          protocol: TCP
+        {{- end }}
     # Metrics are reachable only from the allowed peers.
     {{- if $peers }}
     - from:

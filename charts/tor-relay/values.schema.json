@@ -31,7 +31,7 @@
         },
         "tag": {
           "examples": [
-            "latest",
+            "0.4.3",
             "0.1.0"
           ],
           "type": [
@@ -119,6 +119,14 @@
           "minLength": 3
         },
         "orPort": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "maximum": 65535,
+          "minimum": 1
+        },
+        "ptPort": {
           "type": [
             "integer",
             "null"

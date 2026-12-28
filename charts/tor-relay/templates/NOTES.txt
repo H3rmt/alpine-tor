@@ -3,6 +3,9 @@ Tor relay {{ .Values.relay.nickname }} ({{ .Values.relay.mode }}) is deployed as
 Pinned to node selector: {{ toJson .Values.nodeSelector }}
 
 ORPort {{ .Values.relay.orPort }} must be reachable from the internet.
+{{- if eq .Values.relay.mode "bridge" }}
+The bridge transport port {{ .Values.relay.ptPort }} must also be reachable from the internet.
+{{- end }}
 Check the relay status with:
 
   kubectl -n {{ .Release.Namespace }} logs deploy/{{ include "tor-relay.fullname" . }}

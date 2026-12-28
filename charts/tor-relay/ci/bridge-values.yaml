@@ -1,0 +1,18 @@
+# CI-only: verifies bridge transport env, hostPort and network-policy rendering.
+nodeSelector:
+  kubernetes.io/hostname: ci-bridge-node
+relay:
+  mode: bridge
+  nickname: CiBridge
+  contactInfo: ci@example.com
+  orPort: 9001
+  ptPort: 8000
+  hostPort: true
+metrics:
+  enabled: true
+  networkPolicy:
+    enabled: true
+    allowedNamespaces:
+      - monitoring
+  serviceMonitor:
+    enabled: true

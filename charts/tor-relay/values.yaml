@@ -7,8 +7,8 @@ fullnameOverride: ""
 
 image:
   repository: ghcr.io/h3rmt/alpine-tor
-  # Defaults to the chart appVersion. Pin a tag or digest in production.
-  tag: "" # @schema examples: [latest, "0.1.0"]
+  # Defaults to the chart appVersion. Override with a tag or digest if needed.
+  tag: "" # @schema examples: ["0.4.3", "0.1.0"]
   pullPolicy: IfNotPresent # @schema enum:[Always, IfNotPresent, Never]
 
 imagePullSecrets: []
@@ -35,8 +35,10 @@ relay:
   contactInfo: "" # @schema required:true; minLength:3
   # Port advertised to other Tor relays.
   orPort: 9001 # @schema minimum:1; maximum:65535
+  # obfs4 pluggable transport port. Used only in bridge mode.
+  ptPort: 8000 # @schema minimum:1; maximum:65535
   # Publish the ORPort on the node's own IP. Needed when the relay is reached
-  # directly, without a Service.
+  # directly, without a Service. In bridge mode this also publishes ptPort.
   hostPort: true
   # Extra environment variables for the container. Use this for every Tor
   # option that is not listed above, named TOR_<Option>. The entrypoint turns
