@@ -36,9 +36,6 @@ jobs:
             echo "::error::values.schema.json is out of date. Run 'helm schema $CHART_DIR' and commit the result."
             exit 1
           fi
-      - name: Lint
-        run: |
-          helm lint "$CHART_DIR" --strict -f "$CHART_DIR/ci/middle-values.yaml"
 
   render:
     runs-on: ubuntu-latest

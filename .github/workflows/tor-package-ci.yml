@@ -1,0 +1,40 @@
+name: Tor package CI
+
+on:
+  push:
+    paths:
+      - "Containerfile"
+      - "tor-version"
+      - ".github/workflows/tor-package-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-pinned-tor:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - linux/amd64
+          - linux/arm/v7
+          - linux/arm64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
+      - name: Install the pinned Tor version from Alpine stable
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          tor_version="$(tr -d '\r\n' < tor-version)"
+          if [[ ! "$tor_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-r[0-9]+$ ]]; then
+            echo "::error::tor-version must contain one exact Alpine package version (for example 0.4.9.18-r0)."
+            exit 1
+          fi
+
+          docker run --rm --platform "$PLATFORM" \
+            --env TOR_VERSION="$tor_version" \
+            alpine:3.25.1 \
+            sh -ec 'apk add --no-cache "tor=$TOR_VERSION"; installed="$(apk list --installed tor)"; case "$installed" in "tor-$TOR_VERSION "*) ;; *) echo "Unexpected installed Tor package: $installed"; exit 1 ;; esac'

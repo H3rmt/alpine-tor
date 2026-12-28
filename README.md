@@ -9,6 +9,8 @@ The image:
 - generate a Tor configuration from environment variables by default
 - run Tor as an unprivileged user (the image's `tor` user by default).
 
+For Kubernetes deployments, this project also publishes an OCI Helm chart. See the [Helm install instructions](charts/tor-relay/README.md).
+
 When using Podman with `--user UID:GID`, make sure the mounted data directory is owned by that UID:GID on the host. The entrypoint keeps the supplied user instead of switching to the image's `tor` user, restricts mounted-file permissions to the owner, and does not attempt a non-root `chown`. When started as root, Docker mode changes the mounted directories to `tor:tor`, restricts their permissions to the owner, and then switches to the image's `tor` user.
 
 ## Quick start
@@ -20,7 +22,7 @@ Change the host-side ports and relay settings to suit your deployment. Relay por
 ```yaml
 services:
   middle:
-    image: ghcr.io/h3rmt/alpine-tor:latest
+    image: ghcr.io/h3rmt/alpine-tor:0.4.3
     restart: unless-stopped
     environment:
       mode: middle
@@ -39,7 +41,7 @@ services:
 ```yaml
 services:
   bridge:
-    image: ghcr.io/h3rmt/alpine-tor:latest
+    image: ghcr.io/h3rmt/alpine-tor:0.4.3
     restart: unless-stopped
     environment:
       mode: bridge
@@ -70,7 +72,7 @@ To provide a complete custom configuration, mount a file at `/etc/tor/torrc`:
 ```yaml
 services:
   tor:
-    image: ghcr.io/h3rmt/alpine-tor:latest
+    image: ghcr.io/h3rmt/alpine-tor:0.4.3
     environment:
       mode: middle # ignored when a custom torrc is mounted
     volumes:
