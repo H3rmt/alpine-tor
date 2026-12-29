@@ -31,8 +31,8 @@
         },
         "tag": {
           "examples": [
-            "1.0.0",
-            "0.4.3"
+            "1.0.1",
+            "1.0.0"
           ],
           "type": [
             "string",
@@ -145,6 +145,32 @@
             "array",
             "null"
           ]
+        },
+        "family": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "familyId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "existingSecret": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "secretKey": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
         }
       }
     },

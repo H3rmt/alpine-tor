@@ -4,7 +4,7 @@ This chart deploys one Tor middle relay or bridge on a Kubernetes node. The rela
 
 ## Install or upgrade
 
-The chart is published as an OCI artifact in GitHub Container Registry. No `helm repo add` is needed. The current chart version is `0.0.6`; update `--version` when installing a newer chart release.
+The chart is published as an OCI artifact in GitHub Container Registry. No `helm repo add` is needed. The current chart version is `0.0.8`; update `--version` when installing a newer chart release.
 
 Create a `values.yaml` and set the node selector to a label/value for the node where this relay should stay. For example:
 
@@ -38,12 +38,12 @@ Install the chart, or upgrade the existing release, with:
 ```sh
 helm upgrade --install tor-relay \
   oci://ghcr.io/h3rmt/charts/tor-relay \
-  --version 0.0.6 \
+  --version 0.0.8 \
   --namespace tor --create-namespace \
   --values values.yaml
 ```
 
-The chart defaults to the image tag `1.0.0`. Override `image.tag` to use another image release.
+The chart defaults to the image tag `1.0.1`. Override `image.tag` to use another image release.
 
 ## Network and status
 
@@ -70,3 +70,35 @@ relay:
 ```
 
 The chart sets Tor's `PTPort` from `relay.ptPort` (default `8000`) and, when `relay.hostPort` is enabled, publishes both `relay.orPort` and `relay.ptPort` on the selected node. Allow inbound TCP traffic to both ports through the node firewall and any upstream router or cloud firewall.
+
+### Relay families (Happy Families)
+
+Tor 0.4.9.2-alpha and later supports Happy Families. Generate one family key
+with Tor's `tor --keygen-family MyKey` command, then create a Kubernetes Secret
+from the resulting `MyKey.secret_family_key` file. Keep the private key out of
+Helm values and source control:
+
+```sh
+kubectl -n tor create secret generic tor-family-key \
+  --from-file=family.secret_family_key=./MyKey.secret_family_key
+```
+
+Set the `FamilyId` printed by `tor --keygen-family` and reference the Secret:
+
+```yaml
+relay:
+  family:
+    familyId: "wweKJrJxUDs1EdtFFHCDtvVgTKftOC/crUl1mYJv830"
+    existingSecret: tor-family-key
+    secretKey: family.secret_family_key
+```
+
+Use your generated ID, not the example above. Apply the same family ID and
+private key Secret to every relay in that family (create the Secret in each
+relay's namespace if needed). A chart init container mounts the Secret outside
+Tor's data directory, then copies just that file into
+`/var/lib/tor/keys/chart.secret_family_key` with mode `0600`; Tor's other
+identity keys remain untouched. The chart configures `FamilyId` automatically.
+
+If you change the Secret, restart the relay pod so the startup copy is
+refreshed. After startup, check the relay descriptor for a `family-cert` entry.

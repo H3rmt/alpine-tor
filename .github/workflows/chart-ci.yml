@@ -69,3 +69,10 @@ jobs:
             echo "::error::chart rendered without nodeSelector; it must be required"
             exit 1
           fi
+      - name: Family ID requires a Secret
+        run: |
+          if helm template negative "$CHART_DIR" -f "$CHART_DIR/ci/middle-values.yaml" \
+            --set relay.family.familyId=test > /dev/null 2>&1; then
+            echo "::error::chart rendered a family ID without its private-key Secret"
+            exit 1
+          fi

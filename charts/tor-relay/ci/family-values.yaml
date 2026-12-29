@@ -1,0 +1,11 @@
+# Values used to render-test Happy Families Secret mounting. Not deployed.
+nodeSelector:
+  kubernetes.io/hostname: ci-node.example.com
+relay:
+  mode: middle
+  nickname: CiFamily
+  contactInfo: ci@example.com
+  family:
+    familyId: wweKJrJxUDs1EdtFFHCDtvVgTKftOC/crUl1mYJv830
+    existingSecret: tor-family-key
+    secretKey: family.secret_family_key

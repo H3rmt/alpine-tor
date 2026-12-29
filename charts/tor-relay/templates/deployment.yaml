@@ -5,6 +5,14 @@
 {{- if not .Values.nodeSelector -}}
 {{- fail "nodeSelector must be set so the relay is pinned to one node and its keys never move" -}}
 {{- end -}}
+{{- $familyId := .Values.relay.family.familyId -}}
+{{- $familySecret := .Values.relay.family.existingSecret -}}
+{{- if and $familyId (not $familySecret) -}}
+{{- fail "relay.family.existingSecret is required when relay.family.familyId is set" -}}
+{{- end -}}
+{{- if and $familySecret (not $familyId) -}}
+{{- fail "relay.family.familyId is required when relay.family.existingSecret is set" -}}
+{{- end -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -34,6 +42,29 @@ spec:
       {{- end }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- if $familySecret }}
+      initContainers:
+        - name: install-family-key
+          image: {{ include "tor-relay.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              mkdir -p /var/lib/tor/keys
+              cp /run/tor-family-key/family.secret_family_key /var/lib/tor/keys/chart.secret_family_key.tmp
+              chmod 0600 /var/lib/tor/keys/chart.secret_family_key.tmp
+              mv -f /var/lib/tor/keys/chart.secret_family_key.tmp /var/lib/tor/keys/chart.secret_family_key
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/tor
+            - name: family-key
+              mountPath: /run/tor-family-key
+              readOnly: true
+      {{- end }}
       containers:
         - name: {{ .Chart.Name }}
           image: {{ include "tor-relay.image" . | quote }}
@@ -49,6 +80,10 @@ spec:
               value: {{ .Values.relay.contactInfo | quote }}
             - name: ORPort
               value: {{ .Values.relay.orPort | quote }}
+            {{- if $familySecret }}
+            - name: TOR_FamilyId
+              value: {{ $familyId | quote }}
+            {{- end }}
             {{- if eq $mode "bridge" }}
             - name: PTPort
               value: {{ .Values.relay.ptPort | quote }}
@@ -91,3 +126,12 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: {{ include "tor-relay.claimName" . }}
+        {{- if $familySecret }}
+        - name: family-key
+          secret:
+            secretName: {{ $familySecret | quote }}
+            defaultMode: 0444
+            items:
+              - key: {{ .Values.relay.family.secretKey | quote }}
+                path: family.secret_family_key
+        {{- end }}
