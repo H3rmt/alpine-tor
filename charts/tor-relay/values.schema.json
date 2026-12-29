@@ -254,7 +254,15 @@
           "type": [
             "object",
             "null"
-          ]
+          ],
+          "properties": {
+            "helm.sh/resource-policy": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
         },
         "storageClass": {
           "type": [
