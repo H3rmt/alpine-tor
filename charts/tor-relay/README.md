@@ -56,7 +56,7 @@ kubectl -n tor get pods,pvc
 kubectl -n tor logs deploy/tor-relay
 ```
 
-See [`values.yaml`](values.yaml) for relay modes, persistence, metrics, and other options. The [`dashboards` directory](../../dashboards/README.md) contains a Grafana dashboard for Tor's MetricsPort.
+See [`values.yaml`](values.yaml) for relay modes, persistence, metrics, and other options. `https://grafana.com/grafana/dashboards/24570-tor-relay-stats-monitor` contains a Grafana dashboard for Tor's MetricsPort.
 
 ### Bridge mode
 
