@@ -54,6 +54,7 @@ spec:
               cp /run/tor-family-key/family.secret_family_key /var/lib/tor/keys/chart.secret_family_key.tmp
               chmod 0600 /var/lib/tor/keys/chart.secret_family_key.tmp
               mv -f /var/lib/tor/keys/chart.secret_family_key.tmp /var/lib/tor/keys/chart.secret_family_key
+              echo "family secret key copied to /var/lib/tor/keys/chart.secret_family_key"
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
           resources:
