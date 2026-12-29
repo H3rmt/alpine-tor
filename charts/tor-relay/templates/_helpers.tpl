@@ -42,8 +42,8 @@ Common labels
 {{- define "tor-relay.labels" -}}
 helm.sh/chart: {{ include "tor-relay.chart" . }}
 {{ include "tor-relay.selectorLabels" . }}
-{{- if .Chart.AppVersion }}
-app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
+{{- if .Values.image.tag }}
+app.kubernetes.io/version: {{ .Values.image.tag | quote }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end -}}
@@ -60,8 +60,8 @@ Name of the PersistentVolumeClaim holding the relay keys and state.
 {{- end -}}
 
 {{/*
-Image reference. Tag defaults to the chart appVersion.
+Image reference.
 */}}
 {{- define "tor-relay.image" -}}
-{{- printf "%s:%s" .Values.image.repository (.Values.image.tag | default .Chart.AppVersion) -}}
+{{- printf "%s:%s" .Values.image.repository .Values.image.tag -}}
 {{- end -}}

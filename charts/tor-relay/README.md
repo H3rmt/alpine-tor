@@ -36,7 +36,7 @@ helm upgrade --install tor-relay \
   --values values.yaml
 ```
 
-The chart defaults to the unprefixed image tag `0.4.3`. Future image releases from Git tags such as `v0.4.4` are published as `0.4.4`.
+The chart defaults to the image tag `1.0.0`. Override `image.tag` to use another image release.
 
 ## Network and status
 
