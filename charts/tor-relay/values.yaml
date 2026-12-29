@@ -8,7 +8,7 @@ fullnameOverride: ""
 image:
   repository: ghcr.io/h3rmt/alpine-tor
   # Pin the image version independently from the chart version.
-  tag: "1.0.1" # @schema examples: ["1.0.1", "1.0.0"]
+  tag: "1.0.1@sha256:60e41fe9cba81621c72fa9d9480f45cd9baff17c8509632113dd2d1aae82362a" # @schema examples: ["1.0.1", "1.0.0"]
   pullPolicy: IfNotPresent # @schema enum:[Always, IfNotPresent, Never]
 
 imagePullSecrets: []
