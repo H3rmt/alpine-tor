@@ -79,6 +79,10 @@ metrics:
 persistence:
   # Use an existing PVC instead of creating one. Keys are stored here.
   existingClaim: ""
+  # Preserve Tor identity and state when the Helm release is uninstalled.
+  # Add storage-provider annotations here as needed.
+  annotations:
+    helm.sh/resource-policy: keep
   storageClass: local-path
   accessMode: ReadWriteOnce # @schema enum:[ReadWriteOnce]
   size: 1Gi

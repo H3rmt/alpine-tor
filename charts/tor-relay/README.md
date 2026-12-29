@@ -22,9 +22,16 @@ relay:
 persistence:
   storageClass: local-path
   size: 1Gi
+  labels:
+    recurring-job.longhorn.io/source: enabled
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+
 ```
 
 Find the node label values with `kubectl get nodes --show-labels`. Make sure the selected node has the configured storage class (the example uses `local-path`), or change `persistence.storageClass` to one available in your cluster. You can instead set `persistence.existingClaim` to use a pre-created PVC.
+
+The chart adds `helm.sh/resource-policy: keep` to its PVC by default so Tor identity keys and state survive `helm uninstall`. A kept PVC is not deleted with the release; remove it manually when you intentionally want to delete the relay data. Add storage-provider or other custom PVC metadata under `persistence.annotations`.
 
 Install the chart, or upgrade the existing release, with:
 

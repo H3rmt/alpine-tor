@@ -250,6 +250,12 @@
             "null"
           ]
         },
+        "annotations": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
         "storageClass": {
           "type": [
             "string",

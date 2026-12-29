@@ -2,7 +2,7 @@ apiVersion: v2
 name: tor-relay
 description: Helm chart for a single Tor relay built on the alpine-tor image, pinned to one node so it never moves.
 type: application
-version: 0.1.0
+version: 0.0.7
 home: https://github.com/H3rmt/alpine-tor
 sources:
   - https://github.com/H3rmt/alpine-tor
